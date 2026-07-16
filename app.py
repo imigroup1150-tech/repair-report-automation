@@ -79,29 +79,28 @@ if os.path.exists(TEMPLATE_FILE):
             with st.expander("ดูข้อความทั้งหมด"):
                 st.write(extracted_text)
                 
-            # สร้างโฟลเดอร์ตามเดือนปี
+            # สร้างโฟลเดอร์ตามเดือนปี (เปลี่ยนเป็น Layout แล้ว)
             current_month_year = datetime.now().strftime("%m.%Y")
-            report_folder = f"Report_{current_month_year}"
-            os.makedirs(report_folder, exist_ok=True)
+            layout_folder = f"Layout {current_month_year}"
+            os.makedirs(layout_folder, exist_ok=True)
             
             if st.button("💾 ยืนยันและสร้างไฟล์ Excel สำเนา"):
                 try:
                     # สร้างชื่อไฟล์ใหม่
                     new_filename = f"{job_no_val}_{station_val}.xlsx".replace(" ", "_").replace("/", "-")
-                    new_filepath = os.path.join(report_folder, new_filename)
+                    new_filepath = os.path.join(layout_folder, new_filename)
                     
                     # ทำสำเนาจาก Master Template
                     shutil.copy(TEMPLATE_FILE, new_filepath)
                     
                     # เปิดไฟล์สำเนาเพื่อเขียนข้อมูล (จำลองการเขียนลงช่อง A1, B1 ก่อน)
-                    # *ตรงนี้เราจะมาปรับแก้ตำแหน่งเซลล์ (Cell) ที่ถูกต้องในภายหลัง*
                     wb = load_workbook(new_filepath)
                     ws = wb.active
                     ws['A1'] = f"เลขที่ใบงาน: {job_no_val}"
                     ws['A2'] = f"สถานีบริการ: {station_val}"
                     wb.save(new_filepath)
                     
-                    st.success(f"✅ สำเร็จ! สร้างไฟล์สำเนาชื่อ **{new_filename}** ไว้ในโฟลเดอร์ **{report_folder}** แล้ว")
+                    st.success(f"✅ สำเร็จ! สร้างไฟล์สำเนาชื่อ **{new_filename}** ไว้ในโฟลเดอร์ **{layout_folder}** แล้ว")
                     
                     # ปุ่มให้ดาวน์โหลดไฟล์กลับไปที่เครื่องของคุณ
                     with open(new_filepath, "rb") as file:
